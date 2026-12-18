@@ -370,6 +370,7 @@ function createSeedData() {
         description: 'Evaluates communication, relocation flexibility, and cultural fit before releasing the offer letter and onboarding timeline.',
       },
     ],
+    auditLogs: [],
   };
 }
 
@@ -423,7 +424,7 @@ export function readDb() {
       changed = true;
     }
   }
-  for (const key of ['alumniProfiles', 'interviewExperiences', 'interviewTips', 'placementProcess']) {
+  for (const key of ['alumniProfiles', 'interviewExperiences', 'interviewTips', 'placementProcess', 'auditLogs']) {
     if (!Array.isArray(db[key])) {
       db[key] = seed[key];
       changed = true;

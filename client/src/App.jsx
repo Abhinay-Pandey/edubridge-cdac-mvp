@@ -139,7 +139,7 @@ export default function App() {
           />
         )}
         {tab === 'alumni' && <AlumniSupportView user={user} />}
-        {tab === 'interviews' && <InterviewHubView />}
+        {tab === 'interviews' && <InterviewHubView user={user} />}
         {tab === 'placement' && <PlacementAndTipsView user={user} />}
         {tab === 'admin' && user.role === 'admin' && <AdminView />}
       </main>
@@ -560,6 +560,16 @@ function ForumView({ user, draft, onClearDraft }) {
     load();
   };
 
+  const togglePin = async (threadId) => {
+    await apiFetch(`/api/forum/${threadId}/pin`, { method: 'PATCH' });
+    load();
+  };
+
+  const deleteThread = async (threadId) => {
+    await apiFetch(`/api/forum/${threadId}`, { method: 'DELETE' });
+    load();
+  };
+
   return (
     <div>
       <div className="card">
@@ -601,11 +611,26 @@ function ForumView({ user, draft, onClearDraft }) {
 
       {threads.map((t) => (
         <div key={t.id} className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-            <h4 style={{ margin: '0 0 6px' }}>{t.title}</h4>
-            <button className="btn btn-outline btn-sm" onClick={() => toggleUpvote(t.id)}>
-              <ThumbsUp size={13} /> {t.upvotes.length}
-            </button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              {t.pinned && <span className="badge badge-amber">PINNED</span>}
+              <h4 style={{ margin: 0 }}>{t.title}</h4>
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button className="btn btn-outline btn-sm" onClick={() => toggleUpvote(t.id)}>
+                <ThumbsUp size={13} /> {t.upvotes.length}
+              </button>
+              {user.role === 'admin' && (
+                <>
+                  <button className="btn btn-outline btn-sm" onClick={() => togglePin(t.id)}>
+                    {t.pinned ? 'Unpin' : 'Pin'}
+                  </button>
+                  <button className="btn btn-danger btn-sm" onClick={() => deleteThread(t.id)}>
+                    <Trash2 size={13} />
+                  </button>
+                </>
+              )}
+            </div>
           </div>
           <p style={{ margin: '4px 0 10px', fontSize: 14 }}>{t.body}</p>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -840,6 +865,11 @@ function CmcePrepView({ user }) {
     loadQuestions(selectedModule);
   };
 
+  const deleteQuestion = async (id) => {
+    await apiFetch(`/api/cmce/questions/${id}`, { method: 'DELETE' });
+    loadQuestions(selectedModule);
+  };
+
   const mins = Math.floor(secondsLeft / 60);
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
@@ -868,8 +898,15 @@ function CmcePrepView({ user }) {
       <div className="card">
         {questions.map((q, idx) => (
           <div key={q.id} style={{ marginBottom: 18 }}>
-            <div style={{ fontWeight: 600, marginBottom: 8 }}>
-              Q{idx + 1}. [{q.module}] {q.question}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <div style={{ fontWeight: 600 }}>
+                Q{idx + 1}. [{q.module}] {q.question}
+              </div>
+              {user.role === 'admin' && (
+                <button className="btn btn-danger btn-sm" onClick={() => deleteQuestion(q.id)} title="Admin: Delete Question">
+                  <Trash2 size={13} />
+                </button>
+              )}
             </div>
             {q.options.map((opt, oIdx) => {
               let cls = 'option-btn';
@@ -1003,17 +1040,40 @@ function ChatbotView({ onEscalateToForum }) {
 function AdminView() {
   const [users, setUsers] = useState([]);
   const [stats, setStats] = useState({});
+  const [logs, setLogs] = useState([]);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('Password@123');
+  const [newRole, setNewRole] = useState('mentor');
+  const [error, setError] = useState('');
 
   const load = () => {
     apiFetch('/api/admin/users').then((d) => {
       setUsers(d.users || []);
       setStats(d.stats || {});
     });
+    apiFetch('/api/admin/audit-logs').then((d) => setLogs(d.logs || [])).catch(() => {});
   };
 
   useEffect(() => {
     load();
   }, []);
+
+  const createUser = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      await apiFetch('/api/admin/users', {
+        method: 'POST',
+        body: JSON.stringify({ name: newName, email: newEmail, password: newPassword, role: newRole }),
+      });
+      setNewName('');
+      setNewEmail('');
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   const toggleApprove = async (id, current) => {
     await apiFetch(`/api/admin/users/${id}/approve`, {
@@ -1023,16 +1083,48 @@ function AdminView() {
     load();
   };
 
+  const changeRole = async (id, role) => {
+    await apiFetch(`/api/admin/users/${id}/role`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role }),
+    });
+    load();
+  };
+
+  const deleteUser = async (id) => {
+    await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+    load();
+  };
+
   return (
     <div>
       <div className="grid-3" style={{ marginBottom: 16 }}>
-        <div className="card"><strong>Users:</strong> {stats.totalUsers ?? 0}</div>
-        <div className="card"><strong>PDF Resources:</strong> {stats.totalResources ?? 0}</div>
-        <div className="card"><strong>Forum Threads:</strong> {stats.totalThreads ?? 0}</div>
+        <div className="card"><strong>Total Users:</strong> {stats.totalUsers ?? 0} <span className="muted">({stats.pendingApprovals ?? 0} pending)</span></div>
+        <div className="card"><strong>PDFs / Threads:</strong> {stats.totalResources ?? 0} / {stats.totalThreads ?? 0}</div>
+        <div className="card"><strong>AI Engine:</strong> <span className="badge badge-green">{stats.aiEngine || 'Active'}</span></div>
       </div>
 
       <div className="card">
-        <h4 style={{ marginTop: 0 }}>User & Mentor Role Governance</h4>
+        <h4 style={{ marginTop: 0 }}>Create User Directly (Admin Exclusive)</h4>
+        {error && <div className="error-banner">{error}</div>}
+        <form onSubmit={createUser} className="grid-2">
+          <input className="input" placeholder="Full Name" value={newName} onChange={(e) => setNewName(e.target.value)} required />
+          <input className="input" type="email" placeholder="Email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} required />
+          <input className="input" placeholder="Initial Password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
+          <select className="select" value={newRole} onChange={(e) => setNewRole(e.target.value)}>
+            <option value="mentor">Mentor</option>
+            <option value="alumni">Alumni</option>
+            <option value="student">Student</option>
+            <option value="admin">Admin</option>
+          </select>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <button className="btn">Create Pre-Approved Account</button>
+          </div>
+        </form>
+      </div>
+
+      <div className="card">
+        <h4 style={{ marginTop: 0 }}>User, Role & Approval Governance</h4>
         {users.map((u) => (
           <div
             key={u.id}
@@ -1042,6 +1134,8 @@ function AdminView() {
               alignItems: 'center',
               padding: '10px 0',
               borderBottom: '1px solid #f1f5f9',
+              gap: 10,
+              flexWrap: 'wrap',
             }}
           >
             <div>
@@ -1054,12 +1148,42 @@ function AdminView() {
               </div>
             </div>
             {u.role !== 'admin' && (
-              <button className="btn btn-outline btn-sm" onClick={() => toggleApprove(u.id, u.approved)}>
-                {u.approved ? 'Revoke' : 'Approve'}
-              </button>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <select
+                  className="select"
+                  style={{ width: 120, margin: 0, padding: '5px 8px', fontSize: 12.5 }}
+                  value={u.role}
+                  onChange={(e) => changeRole(u.id, e.target.value)}
+                >
+                  <option value="student">student</option>
+                  <option value="mentor">mentor</option>
+                  <option value="alumni">alumni</option>
+                </select>
+                <button className="btn btn-outline btn-sm" onClick={() => toggleApprove(u.id, u.approved)}>
+                  {u.approved ? 'Revoke' : 'Approve'}
+                </button>
+                <button className="btn btn-danger btn-sm" onClick={() => deleteUser(u.id)}>
+                  <Trash2 size={13} />
+                </button>
+              </div>
             )}
           </div>
         ))}
+      </div>
+
+      <div className="card">
+        <h4 style={{ marginTop: 0 }}>Admin Audit Logs</h4>
+        {logs.length === 0 ? (
+          <p className="muted">No governance actions recorded yet.</p>
+        ) : (
+          logs.slice(0, 15).map((l) => (
+            <div key={l.id} style={{ padding: '7px 0', borderBottom: '1px solid #f1f5f9', fontSize: 13 }}>
+              <span className="badge">{l.action}</span>{' '}
+              <strong>{l.target}</strong>{' '}
+              <span className="muted">— by {l.actorName} ({new Date(l.createdAt).toLocaleString()})</span>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
@@ -1156,7 +1280,7 @@ function AlumniSupportView({ user }) {
 
 /* ---------------- INTERVIEW EXPERIENCES & FORUM DISCUSSION ---------------- */
 
-function InterviewHubView() {
+function InterviewHubView({ user }) {
   const [experiences, setExperiences] = useState([]);
   const [search, setSearch] = useState('');
   const [company, setCompany] = useState('');
@@ -1199,6 +1323,11 @@ function InterviewHubView() {
       body: JSON.stringify({ body }),
     });
     setCommentMap((p) => ({ ...p, [id]: '' }));
+    load();
+  };
+
+  const deleteExperience = async (id) => {
+    await apiFetch(`/api/interviews/${id}`, { method: 'DELETE' });
     load();
   };
 
@@ -1248,9 +1377,14 @@ function InterviewHubView() {
               <h4 style={{ margin: '0 0 4px' }}>{exp.company} — {exp.jobRole}</h4>
               <span className="muted">Shared by {exp.authorName} ({exp.authorRole}) • {exp.batch}</span>
             </div>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <span className="badge">{exp.difficulty}</span>
               <span className={`badge ${exp.outcome === 'Selected' ? 'badge-green' : 'badge-amber'}`}>{exp.outcome}</span>
+              {user.role === 'admin' && (
+                <button className="btn btn-danger btn-sm" onClick={() => deleteExperience(exp.id)} title="Admin: Delete Experience">
+                  <Trash2 size={13} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -1292,6 +1426,8 @@ function PlacementAndTipsView({ user }) {
   const [newCategory, setNewCategory] = useState('Core Tech');
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
+  const [stepTitle, setStepTitle] = useState('');
+  const [stepDesc, setStepDesc] = useState('');
 
   const canAddTip = ['alumni', 'mentor', 'admin'].includes(user.role);
 
@@ -1302,10 +1438,30 @@ function PlacementAndTipsView({ user }) {
     });
   };
 
-  useEffect(() => {
+  const loadProcess = () => {
     apiFetch('/api/placement-process').then((d) => setSteps(d.steps || []));
+  };
+
+  useEffect(() => {
+    loadProcess();
     loadTips('All');
   }, []);
+
+  const addPlacementStep = async (e) => {
+    e.preventDefault();
+    await apiFetch('/api/placement-process', {
+      method: 'POST',
+      body: JSON.stringify({ title: stepTitle, description: stepDesc }),
+    });
+    setStepTitle('');
+    setStepDesc('');
+    loadProcess();
+  };
+
+  const deletePlacementStep = async (stepNum) => {
+    await apiFetch(`/api/placement-process/${stepNum}`, { method: 'DELETE' });
+    loadProcess();
+  };
 
   const addTip = async (e) => {
     e.preventDefault();
@@ -1325,12 +1481,29 @@ function PlacementAndTipsView({ user }) {
         <div className="grid-2">
           {steps.map((s) => (
             <div key={s.step} style={{ padding: 12, border: '1px solid #e2e8f0', borderRadius: 10 }}>
-              <span className="badge" style={{ marginBottom: 6 }}>Step {s.step}</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <span className="badge">Step {s.step}</span>
+                {user.role === 'admin' && (
+                  <button className="btn btn-danger btn-sm" onClick={() => deletePlacementStep(s.step)}>
+                    <Trash2 size={12} />
+                  </button>
+                )}
+              </div>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>{s.title}</div>
               <div className="muted">{s.description}</div>
             </div>
           ))}
         </div>
+        {user.role === 'admin' && (
+          <form onSubmit={addPlacementStep} style={{ marginTop: 14, borderTop: '1px solid #e2e8f0', paddingTop: 12 }}>
+            <div className="muted" style={{ marginBottom: 6 }}>Admin Exclusive: Add Placement Process Step</div>
+            <div className="grid-2">
+              <input className="input" placeholder="Step Title" value={stepTitle} onChange={(e) => setStepTitle(e.target.value)} required />
+              <input className="input" placeholder="Step Description" value={stepDesc} onChange={(e) => setStepDesc(e.target.value)} required />
+            </div>
+            <button className="btn btn-sm">Add Placement Step</button>
+          </form>
+        )}
       </div>
 
       <div className="card">

@@ -108,7 +108,20 @@ app.get('/api/auth/me', authenticate, (req, res) => {
   res.json({ user: req.user });
 });
 
-/* ---------------- ADMIN USER MANAGEMENT ---------------- */
+/* ---------------- ADMIN USER MANAGEMENT & AUDIT LOGS ---------------- */
+
+function logAudit(db, actor, action, target) {
+  if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
+  db.auditLogs.unshift({
+    id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    actorName: actor?.name || 'System',
+    actorEmail: actor?.email || '',
+    action,
+    target,
+    createdAt: new Date().toISOString(),
+  });
+  db.auditLogs = db.auditLogs.slice(0, 100);
+}
 
 app.get('/api/admin/users', authenticate, requireRoles('admin'), (_req, res) => {
   const db = readDb();
@@ -117,11 +130,41 @@ app.get('/api/admin/users', authenticate, requireRoles('admin'), (_req, res) => 
     users: safeUsers,
     stats: {
       totalUsers: safeUsers.length,
+      pendingApprovals: safeUsers.filter((u) => !u.approved).length,
       totalResources: db.resources.length,
       totalThreads: db.threads.length,
+      totalInterviews: (db.interviewExperiences || []).length,
+      totalQuestions: (db.cmceQuestions || []).length,
       totalAttempts: db.testAttempts.length,
+      aiEngine: process.env.GEMINI_API_KEY ? 'Gemini API (Live)' : 'Built-in CDAC Fallback',
     },
   });
+});
+
+app.post('/api/admin/users', authenticate, requireRoles('admin'), (req, res) => {
+  const { name, email, password, role = 'mentor' } = req.body || {};
+  if (!name || !email || !password) {
+    return res.status(400).json({ error: 'Name, email, and password are required' });
+  }
+  const normalizedRole = ['student', 'mentor', 'alumni', 'admin'].includes(role) ? role : 'student';
+  const db = readDb();
+  if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+    return res.status(409).json({ error: 'Email already registered' });
+  }
+  const newUser = {
+    id: `u-${Date.now()}`,
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    passwordHash: bcrypt.hashSync(password, 10),
+    role: normalizedRole,
+    approved: true,
+    createdAt: new Date().toISOString(),
+  };
+  db.users.push(newUser);
+  logAudit(db, req.user, 'USER_CREATED', `${newUser.email} (${newUser.role})`);
+  writeDb(db);
+  const { passwordHash, ...safeUser } = newUser;
+  res.status(201).json({ user: safeUser });
 });
 
 app.patch('/api/admin/users/:id/approve', authenticate, requireRoles('admin'), (req, res) => {
@@ -130,8 +173,45 @@ app.patch('/api/admin/users/:id/approve', authenticate, requireRoles('admin'), (
   if (!user) return res.status(404).json({ error: 'User not found' });
 
   user.approved = Boolean(req.body?.approved ?? true);
+  logAudit(db, req.user, user.approved ? 'USER_APPROVED' : 'USER_SUSPENDED', user.email);
   writeDb(db);
   res.json({ message: 'User status updated', id: user.id, approved: user.approved });
+});
+
+app.patch('/api/admin/users/:id/role', authenticate, requireRoles('admin'), (req, res) => {
+  const { role } = req.body || {};
+  if (!['student', 'mentor', 'alumni'].includes(role)) {
+    return res.status(400).json({ error: 'Valid role (student, mentor, alumni) is required' });
+  }
+  const db = readDb();
+  const user = db.users.find((u) => u.id === req.params.id);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  if (user.id === req.user.id || user.role === 'admin') {
+    return res.status(400).json({ error: 'Cannot change role of an admin account' });
+  }
+  const prevRole = user.role;
+  user.role = role;
+  logAudit(db, req.user, 'USER_ROLE_CHANGED', `${user.email}: ${prevRole} -> ${role}`);
+  writeDb(db);
+  res.json({ message: 'Role updated', id: user.id, role: user.role });
+});
+
+app.delete('/api/admin/users/:id', authenticate, requireRoles('admin'), (req, res) => {
+  const db = readDb();
+  const idx = db.users.findIndex((u) => u.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'User not found' });
+  if (db.users[idx].id === req.user.id || db.users[idx].role === 'admin') {
+    return res.status(400).json({ error: 'Cannot delete an admin account' });
+  }
+  const [removed] = db.users.splice(idx, 1);
+  logAudit(db, req.user, 'USER_DELETED', `${removed.email} (${removed.role})`);
+  writeDb(db);
+  res.json({ message: 'User deleted' });
+});
+
+app.get('/api/admin/audit-logs', authenticate, requireRoles('admin'), (_req, res) => {
+  const db = readDb();
+  res.json({ logs: db.auditLogs || [] });
 });
 
 /* ---------------- RESOURCE BANK (PDF UPLOAD & DOWNLOAD) ---------------- */
@@ -229,15 +309,37 @@ app.get('/api/forum', authenticate, (req, res) => {
   const q = String(search).toLowerCase();
   const db = readDb();
 
-  const threads = db.threads.filter(
-    (t) =>
-      !q ||
-      t.title.toLowerCase().includes(q) ||
-      t.body.toLowerCase().includes(q) ||
-      t.tags.some((tag) => tag.toLowerCase().includes(q))
-  );
+  const threads = db.threads
+    .filter(
+      (t) =>
+        !q ||
+        t.title.toLowerCase().includes(q) ||
+        t.body.toLowerCase().includes(q) ||
+        t.tags.some((tag) => tag.toLowerCase().includes(q))
+    )
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
 
   res.json({ threads });
+});
+
+app.patch('/api/forum/:id/pin', authenticate, requireRoles('admin'), (req, res) => {
+  const db = readDb();
+  const thread = db.threads.find((t) => t.id === req.params.id);
+  if (!thread) return res.status(404).json({ error: 'Thread not found' });
+  thread.pinned = !thread.pinned;
+  logAudit(db, req.user, thread.pinned ? 'THREAD_PINNED' : 'THREAD_UNPINNED', thread.title);
+  writeDb(db);
+  res.json({ pinned: thread.pinned });
+});
+
+app.delete('/api/forum/:id', authenticate, requireRoles('admin'), (req, res) => {
+  const db = readDb();
+  const idx = db.threads.findIndex((t) => t.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Thread not found' });
+  const [removed] = db.threads.splice(idx, 1);
+  logAudit(db, req.user, 'THREAD_DELETED', removed.title);
+  writeDb(db);
+  res.json({ message: 'Thread deleted' });
 });
 
 app.post('/api/forum', authenticate, (req, res) => {
@@ -526,6 +628,54 @@ app.post('/api/interview-tips', authenticate, requireRoles('alumni', 'mentor', '
 app.get('/api/placement-process', authenticate, (_req, res) => {
   const db = readDb();
   res.json({ steps: db.placementProcess || [] });
+});
+
+app.post('/api/placement-process', authenticate, requireRoles('admin'), (req, res) => {
+  const { title, description } = req.body || {};
+  if (!title || !description) {
+    return res.status(400).json({ error: 'Step title and description are required' });
+  }
+  const db = readDb();
+  if (!Array.isArray(db.placementProcess)) db.placementProcess = [];
+  const nextStep = db.placementProcess.length > 0
+    ? Math.max(...db.placementProcess.map((s) => s.step)) + 1
+    : 1;
+  const item = { step: nextStep, title: title.trim(), description: description.trim() };
+  db.placementProcess.push(item);
+  logAudit(db, req.user, 'PLACEMENT_STEP_ADDED', item.title);
+  writeDb(db);
+  res.status(201).json({ step: item });
+});
+
+app.delete('/api/placement-process/:step', authenticate, requireRoles('admin'), (req, res) => {
+  const db = readDb();
+  const stepNum = Number(req.params.step);
+  const idx = (db.placementProcess || []).findIndex((s) => s.step === stepNum);
+  if (idx === -1) return res.status(404).json({ error: 'Placement step not found' });
+  const [removed] = db.placementProcess.splice(idx, 1);
+  logAudit(db, req.user, 'PLACEMENT_STEP_DELETED', removed.title);
+  writeDb(db);
+  res.json({ message: 'Placement step deleted' });
+});
+
+app.delete('/api/interviews/:id', authenticate, requireRoles('admin'), (req, res) => {
+  const db = readDb();
+  const idx = (db.interviewExperiences || []).findIndex((e) => e.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Interview experience not found' });
+  const [removed] = db.interviewExperiences.splice(idx, 1);
+  logAudit(db, req.user, 'INTERVIEW_DELETED', `${removed.company} - ${removed.jobRole}`);
+  writeDb(db);
+  res.json({ message: 'Interview experience deleted' });
+});
+
+app.delete('/api/cmce/questions/:id', authenticate, requireRoles('admin'), (req, res) => {
+  const db = readDb();
+  const idx = (db.cmceQuestions || []).findIndex((q) => q.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Question not found' });
+  const [removed] = db.cmceQuestions.splice(idx, 1);
+  logAudit(db, req.user, 'CMCE_QUESTION_DELETED', removed.question.slice(0, 60));
+  writeDb(db);
+  res.json({ message: 'Question deleted' });
 });
 
 app.use((err, _req, res, _next) => {

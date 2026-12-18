@@ -204,4 +204,4 @@ flowchart LR
    - **Alumni Support:** Directory of verified CDAC alumni with company, batch, expertise, and mentorship availability.
    - **Interview Experiences & Forum:** Company-wise interview round breakdowns with nested Q&A discussions.
    - **Interview Tips & Placement Process:** Actionable prep tips and a step-by-step CDAC placement roadmap.
-8. **Admin & Moderation Module:** Lets Admins approve mentors/alumni, manage users, moderate posts/files, and view platform usage.
+8. **Admin & Moderation Module:** Admin-exclusive governance including user/role lifecycle management, mentor/alumni approvals, forum pinning & content deletion, authoritative CDAC placement process management, system health status, and audit logs.
