@@ -77,6 +77,15 @@ function createSeedData() {
         approved: true,
         createdAt: '2026-12-03T10:00:00.000Z',
       },
+      {
+        id: 'u-alumni',
+        name: 'Rohan Kulkarni',
+        email: 'alumni@edubridge.in',
+        passwordHash,
+        role: 'alumni',
+        approved: true,
+        createdAt: '2026-12-04T10:00:00.000Z',
+      },
     ],
     resources: [
       {
@@ -222,6 +231,145 @@ function createSeedData() {
         createdAt: '2026-12-16T09:00:00.000Z',
       },
     ],
+    alumniProfiles: [
+      {
+        id: 'al-1',
+        name: 'Rohan Kulkarni',
+        batch: 'PG-DAC Feb 2025',
+        company: 'TCS Digital',
+        role: 'Software Engineer',
+        expertise: 'Core Java, Spring Boot, Microservices',
+        guidanceNote: 'Happy to review resumes and conduct mock Java/Spring Boot interviews on weekends.',
+        availableForReferrals: true,
+        contactHint: 'rohan.kulkarni@alumni.edubridge.in',
+      },
+      {
+        id: 'al-2',
+        name: 'Sneha Nair',
+        batch: 'PG-DBDA Aug 2024',
+        company: 'Infosys Finacle',
+        role: 'Backend Developer',
+        expertise: 'DSA, SQL Tuning, REST APIs',
+        guidanceNote: 'Ask me about CDAC placement shortlisting, aptitude prep, and DBMS interview rounds.',
+        availableForReferrals: true,
+        contactHint: 'sneha.nair@alumni.edubridge.in',
+      },
+      {
+        id: 'al-3',
+        name: 'Vikramaditya Joshi',
+        batch: 'PG-DAC Aug 2024',
+        company: 'Persistent Systems',
+        role: 'Full Stack Engineer',
+        expertise: 'React, Node.js, System Design Basics',
+        guidanceNote: 'Available for project architecture reviews and HR round preparation.',
+        availableForReferrals: false,
+        contactHint: 'vikram.joshi@alumni.edubridge.in',
+      },
+    ],
+    interviewExperiences: [
+      {
+        id: 'int-1',
+        company: 'TCS Digital',
+        jobRole: 'System Engineer (Java Full Stack)',
+        batch: 'PG-DAC 2025',
+        difficulty: 'Medium',
+        outcome: 'Selected',
+        rounds: '1. Online Aptitude & Coding (2 DSA questions) -> 2. Technical Round (Java, Spring Boot, SQL) -> 3. Managerial & HR',
+        questionsAsked: 'Explain HashMap internal working, Spring Boot @Transactional, write SQL query for 2nd highest salary, and reverse a linked list.',
+        tips: 'Be thorough with your CDAC major project architecture—they spent 15 minutes asking why we chose specific APIs and RBAC.',
+        authorName: 'Rohan Kulkarni',
+        authorRole: 'alumni',
+        createdAt: '2026-12-11T10:00:00.000Z',
+        comments: [
+          {
+            id: 'ic-1',
+            authorName: 'Anshu Verma',
+            authorRole: 'student',
+            body: 'Did they ask live coding during the Technical Round or only on paper/screen share?',
+            createdAt: '2026-12-12T11:30:00.000Z',
+          },
+          {
+            id: 'ic-2',
+            authorName: 'Rohan Kulkarni',
+            authorRole: 'alumni',
+            body: 'They asked me to share screen and write the Linked List reversal and SQL query in a plain editor without autocomplete.',
+            createdAt: '2026-12-12T12:15:00.000Z',
+          },
+        ],
+      },
+      {
+        id: 'int-2',
+        company: 'Persistent Systems',
+        jobRole: 'Software Engineer',
+        batch: 'PG-DAC 2024',
+        difficulty: 'Medium',
+        outcome: 'Selected',
+        rounds: '1. MCQ + Coding Test -> 2. Technical Interview 1 (OOP & DSA) -> 3. Technical Interview 2 (Project & DBMS) -> 4. HR',
+        questionsAsked: 'Difference between abstract class and interface, ACID properties, normalization up to BCNF, and React state lifecycle.',
+        tips: 'Keep your explanations crisp and always give a real project example when explaining OOP or DBMS concepts.',
+        authorName: 'Vikramaditya Joshi',
+        authorRole: 'alumni',
+        createdAt: '2026-12-13T15:00:00.000Z',
+        comments: [],
+      },
+    ],
+    interviewTips: [
+      {
+        id: 'tip-1',
+        category: 'Resume',
+        title: 'Keep Your CDAC Major Project Front and Center',
+        content: 'List your CDAC major project at the top with measurable details: tech stack, role-based security, API endpoints, and database schema.',
+        authorName: 'Prof. Rajesh Sharma',
+      },
+      {
+        id: 'tip-2',
+        category: 'DSA & Coding',
+        title: 'Master Arrays, Strings, HashMaps & Linked Lists First',
+        content: 'Over 75% of CDAC placement coding rounds focus on string manipulation, frequency maps, two-pointers, and basic linked list / tree traversals.',
+        authorName: 'Sneha Nair',
+      },
+      {
+        id: 'tip-3',
+        category: 'Core Tech',
+        title: 'Prepare Core Java, SQL Joins & OS Fundamentals',
+        content: 'Interviewers frequently test Collections, Exception Handling, SQL GROUP BY/JOIN queries, and Deadlock/Process vs Thread concepts.',
+        authorName: 'Rohan Kulkarni',
+      },
+      {
+        id: 'tip-4',
+        category: 'HR & Behavioral',
+        title: 'Use the STAR Method for Project & Conflict Questions',
+        content: 'Structure answers as Situation, Task, Action, Result—especially when asked about team challenges during your CDAC project.',
+        authorName: 'Vikramaditya Joshi',
+      },
+    ],
+    placementProcess: [
+      {
+        step: 1,
+        title: 'CCEE Eligibility & Academic Verification',
+        description: 'Clear module-wise CMCE/CCEE assessments and meet CDAC attendance & aggregate criteria to unlock campus placement drives.',
+      },
+      {
+        step: 2,
+        title: 'Placement Portal Registration & Resume Review',
+        description: 'Submit your standardized CDAC resume, verify project details with mentors, and opt into eligible company drives.',
+      },
+      {
+        step: 3,
+        title: 'Online Aptitude & Coding Assessment',
+        description: 'First elimination round covering Quantitative Aptitude, Logical Reasoning, Core CS MCQs, and 1-2 coding problems.',
+      },
+      {
+        step: 4,
+        title: 'Technical Interview Rounds (TR-1 & TR-2)',
+        description: 'Deep dive into Core Java/C++, DSA, DBMS/SQL, Web Tech, and a live walkthrough of your CDAC major project.',
+      },
+      {
+        step: 5,
+        title: 'HR Discussion & Final Offer',
+        description: 'Evaluates communication, relocation flexibility, and cultural fit before releasing the offer letter and onboarding timeline.',
+      },
+    ],
   };
 }
 
@@ -264,7 +412,27 @@ export function readDb() {
   if (!fs.existsSync(DB_FILE)) {
     initStorage();
   }
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  const seed = createSeedData();
+  let changed = false;
+
+  if (!db.users.some((u) => u.email === 'alumni@edubridge.in')) {
+    const alumniUser = seed.users.find((u) => u.email === 'alumni@edubridge.in');
+    if (alumniUser) {
+      db.users.push(alumniUser);
+      changed = true;
+    }
+  }
+  for (const key of ['alumniProfiles', 'interviewExperiences', 'interviewTips', 'placementProcess']) {
+    if (!Array.isArray(db[key])) {
+      db[key] = seed[key];
+      changed = true;
+    }
+  }
+  if (changed) {
+    writeDb(db);
+  }
+  return db;
 }
 
 export function writeDb(data) {

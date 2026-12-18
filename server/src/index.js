@@ -47,7 +47,7 @@ app.post('/api/auth/register', (req, res) => {
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'Name, email, and password are required' });
   }
-  const normalizedRole = ['student', 'mentor'].includes(role) ? role : 'student';
+  const normalizedRole = ['student', 'mentor', 'alumni'].includes(role) ? role : 'student';
   const db = readDb();
 
   if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
@@ -60,7 +60,7 @@ app.post('/api/auth/register', (req, res) => {
     email: email.trim().toLowerCase(),
     passwordHash: bcrypt.hashSync(password, 10),
     role: normalizedRole,
-    approved: normalizedRole === 'student', // Mentors require Admin approval
+    approved: normalizedRole === 'student', // Mentors & Alumni require Admin approval
     createdAt: new Date().toISOString(),
   };
 
@@ -69,7 +69,7 @@ app.post('/api/auth/register', (req, res) => {
 
   if (!newUser.approved) {
     return res.status(201).json({
-      message: 'Mentor account registered. Pending Admin approval before login.',
+      message: `${normalizedRole.charAt(0).toUpperCase() + normalizedRole.slice(1)} account registered. Pending Admin approval before login.`,
       pendingApproval: true,
     });
   }
@@ -399,10 +399,139 @@ app.post('/api/chatbot', authenticate, async (req, res) => {
   res.json(result);
 });
 
+/* ---------------- CAREER & PLACEMENT HUB (ALUMNI, INTERVIEWS, TIPS, PROCESS) ---------------- */
+
+app.get('/api/alumni', authenticate, (req, res) => {
+  const q = String(req.query.search || '').toLowerCase();
+  const db = readDb();
+  const alumni = db.alumniProfiles.filter(
+    (a) =>
+      !q ||
+      a.name.toLowerCase().includes(q) ||
+      a.company.toLowerCase().includes(q) ||
+      a.expertise.toLowerCase().includes(q)
+  );
+  res.json({ alumni });
+});
+
+app.post('/api/alumni', authenticate, requireRoles('alumni', 'mentor', 'admin'), (req, res) => {
+  const { batch, company, role: jobRole, expertise, guidanceNote, availableForReferrals = false } = req.body || {};
+  if (!company || !jobRole || !expertise) {
+    return res.status(400).json({ error: 'Company, role, and expertise are required' });
+  }
+  const db = readDb();
+  const profile = {
+    id: `al-${Date.now()}`,
+    name: req.user.name,
+    batch: (batch || 'CDAC Alumni').trim(),
+    company: company.trim(),
+    role: jobRole.trim(),
+    expertise: expertise.trim(),
+    guidanceNote: (guidanceNote || '').trim(),
+    availableForReferrals: Boolean(availableForReferrals),
+    contactHint: req.user.email,
+  };
+  db.alumniProfiles.unshift(profile);
+  writeDb(db);
+  res.status(201).json({ profile });
+});
+
+app.get('/api/interviews', authenticate, (req, res) => {
+  const q = String(req.query.search || '').toLowerCase();
+  const db = readDb();
+  const experiences = db.interviewExperiences.filter(
+    (item) =>
+      !q ||
+      item.company.toLowerCase().includes(q) ||
+      item.jobRole.toLowerCase().includes(q) ||
+      item.questionsAsked.toLowerCase().includes(q)
+  );
+  res.json({ experiences });
+});
+
+app.post('/api/interviews', authenticate, (req, res) => {
+  const { company, jobRole, batch = 'PG-DAC', difficulty = 'Medium', outcome = 'Selected', rounds, questionsAsked, tips = '' } = req.body || {};
+  if (!company || !jobRole || !rounds || !questionsAsked) {
+    return res.status(400).json({ error: 'Company, role, rounds, and questions asked are required' });
+  }
+  const db = readDb();
+  const experience = {
+    id: `int-${Date.now()}`,
+    company: company.trim(),
+    jobRole: jobRole.trim(),
+    batch: batch.trim(),
+    difficulty,
+    outcome,
+    rounds: rounds.trim(),
+    questionsAsked: questionsAsked.trim(),
+    tips: tips.trim(),
+    authorName: req.user.name,
+    authorRole: req.user.role,
+    createdAt: new Date().toISOString(),
+    comments: [],
+  };
+  db.interviewExperiences.unshift(experience);
+  writeDb(db);
+  res.status(201).json({ experience });
+});
+
+app.post('/api/interviews/:id/comments', authenticate, (req, res) => {
+  const { body } = req.body || {};
+  if (!body) return res.status(400).json({ error: 'Comment text is required' });
+  const db = readDb();
+  const exp = db.interviewExperiences.find((item) => item.id === req.params.id);
+  if (!exp) return res.status(404).json({ error: 'Interview experience not found' });
+
+  const comment = {
+    id: `ic-${Date.now()}`,
+    authorName: req.user.name,
+    authorRole: req.user.role,
+    body: body.trim(),
+    createdAt: new Date().toISOString(),
+  };
+  exp.comments.push(comment);
+  writeDb(db);
+  res.status(201).json({ comment });
+});
+
+app.get('/api/interview-tips', authenticate, (req, res) => {
+  const category = String(req.query.category || 'All');
+  const db = readDb();
+  const tips =
+    category === 'All'
+      ? db.interviewTips
+      : db.interviewTips.filter((t) => t.category === category);
+  const categories = ['All', ...new Set(db.interviewTips.map((t) => t.category))];
+  res.json({ tips, categories });
+});
+
+app.post('/api/interview-tips', authenticate, requireRoles('alumni', 'mentor', 'admin'), (req, res) => {
+  const { category = 'Core Tech', title, content } = req.body || {};
+  if (!title || !content) {
+    return res.status(400).json({ error: 'Tip title and content are required' });
+  }
+  const db = readDb();
+  const tip = {
+    id: `tip-${Date.now()}`,
+    category: category.trim(),
+    title: title.trim(),
+    content: content.trim(),
+    authorName: req.user.name,
+  };
+  db.interviewTips.unshift(tip);
+  writeDb(db);
+  res.status(201).json({ tip });
+});
+
+app.get('/api/placement-process', authenticate, (_req, res) => {
+  const db = readDb();
+  res.json({ steps: db.placementProcess || [] });
+});
+
 app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || 'Request failed' });
 });
 
-app.listen(PORT, () => {
-  console.log(`EduBridge API running on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`EduBridge API running on http://0.0.0.0:${PORT}`);
 });

@@ -14,6 +14,7 @@ EduBridge unifies CDAC preparation (**C-CAT**) and course-end exam readiness (**
 4. **C-CAT AI-Generated MCQs:** Dynamic topic- and difficulty-based C-CAT practice quizzes with instant grading and explanations (uses `GEMINI_API_KEY` if configured, plus an offline CDAC syllabus generator fallback).
 5. **CMCE / CCEE Prep MCQs:** Timed, module-wise mock tests with score history and Mentor/Admin question management.
 6. **AI Academic Chatbot:** 24/7 study assistant with 1-click **"Post Doubt to Forum"** escalation.
+7. **Career & Placement Hub:** Alumni Support directory, structured Interview Experiences, Interview Forum Discussions, categorized Interview Tips, and a step-by-step CDAC Placement Process guide.
 
 ---
 
@@ -63,6 +64,7 @@ npm run dev
 All demo accounts use password `Password@123` (or use the 1-click Demo Login buttons on the login page):
 - **Student:** `student@edubridge.in`
 - **Mentor:** `mentor@edubridge.in`
+- **Alumni:** `alumni@edubridge.in`
 - **Admin:** `admin@edubridge.in`
 
 ---

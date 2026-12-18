@@ -3,11 +3,14 @@ import {
   BookOpen,
   Bot,
   Brain,
+  Briefcase,
   CheckCircle2,
   ClipboardCheck,
   Download,
   Eye,
   FileText,
+  GraduationCap,
+  Lightbulb,
   LogOut,
   MessageSquare,
   Shield,
@@ -21,6 +24,7 @@ import { apiFetch, getToken, setToken } from './api';
 const DEMO_ACCOUNTS = [
   { label: 'Demo Student', email: 'student@edubridge.in', password: 'Password@123' },
   { label: 'Demo Mentor', email: 'mentor@edubridge.in', password: 'Password@123' },
+  { label: 'Demo Alumni', email: 'alumni@edubridge.in', password: 'Password@123' },
   { label: 'Demo Admin', email: 'admin@edubridge.in', password: 'Password@123' },
 ];
 
@@ -63,6 +67,9 @@ export default function App() {
     { id: 'ccat', label: 'C-CAT AI MCQs', icon: Brain },
     { id: 'cmce', label: 'CMCE / CCEE Prep', icon: ClipboardCheck },
     { id: 'chatbot', label: 'AI Chatbot', icon: Bot },
+    { id: 'alumni', label: 'Alumni Support', icon: GraduationCap },
+    { id: 'interviews', label: 'Interview Experiences & Forum', icon: Briefcase },
+    { id: 'placement', label: 'Interview Tips & Placement', icon: Lightbulb },
   ];
 
   if (user.role === 'admin') {
@@ -131,6 +138,9 @@ export default function App() {
             }}
           />
         )}
+        {tab === 'alumni' && <AlumniSupportView user={user} />}
+        {tab === 'interviews' && <InterviewHubView />}
+        {tab === 'placement' && <PlacementAndTipsView user={user} />}
         {tab === 'admin' && user.role === 'admin' && <AdminView />}
       </main>
     </div>
@@ -211,6 +221,7 @@ function AuthScreen({ onLogin }) {
               <select className="select" value={role} onChange={(e) => setRole(e.target.value)}>
                 <option value="student">Student / Aspirant</option>
                 <option value="mentor">Mentor (Requires Admin Approval)</option>
+                <option value="alumni">Alumni (Requires Admin Approval)</option>
               </select>
             </>
           )}
@@ -276,6 +287,15 @@ function DashboardView({ user, onNavigate }) {
           </button>
           <button className="btn btn-outline" onClick={() => onNavigate('chatbot')}>
             <Bot size={16} /> AI Study Chatbot
+          </button>
+          <button className="btn btn-outline" onClick={() => onNavigate('alumni')}>
+            <GraduationCap size={16} /> Alumni Support
+          </button>
+          <button className="btn btn-outline" onClick={() => onNavigate('interviews')}>
+            <Briefcase size={16} /> Interview Experiences
+          </button>
+          <button className="btn btn-outline" onClick={() => onNavigate('placement')}>
+            <Lightbulb size={16} /> Tips & Placement Process
           </button>
         </div>
       </div>
@@ -1041,6 +1061,324 @@ function AdminView() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/* ---------------- ALUMNI SUPPORT ---------------- */
+
+function AlumniSupportView({ user }) {
+  const [alumni, setAlumni] = useState([]);
+  const [search, setSearch] = useState('');
+  const [batch, setBatch] = useState('PG-DAC 2025');
+  const [company, setCompany] = useState('');
+  const [jobRole, setJobRole] = useState('');
+  const [expertise, setExpertise] = useState('');
+  const [guidanceNote, setGuidanceNote] = useState('');
+  const [availableForReferrals, setAvailableForReferrals] = useState(true);
+
+  const canPublish = ['alumni', 'mentor', 'admin'].includes(user.role);
+
+  const load = () => {
+    apiFetch(`/api/alumni?search=${encodeURIComponent(search)}`).then((d) => setAlumni(d.alumni || []));
+  };
+
+  useEffect(() => {
+    load();
+  }, [search]);
+
+  const addProfile = async (e) => {
+    e.preventDefault();
+    await apiFetch('/api/alumni', {
+      method: 'POST',
+      body: JSON.stringify({ batch, company, role: jobRole, expertise, guidanceNote, availableForReferrals }),
+    });
+    setCompany('');
+    setJobRole('');
+    setExpertise('');
+    setGuidanceNote('');
+    load();
+  };
+
+  return (
+    <div>
+      {canPublish && (
+        <div className="card">
+          <h4 style={{ marginTop: 0 }}>Add / Update Alumni Mentorship Profile</h4>
+          <form onSubmit={addProfile} className="grid-2">
+            <input className="input" placeholder="Batch (e.g., PG-DAC Feb 2025)" value={batch} onChange={(e) => setBatch(e.target.value)} required />
+            <input className="input" placeholder="Current Company" value={company} onChange={(e) => setCompany(e.target.value)} required />
+            <input className="input" placeholder="Job Role" value={jobRole} onChange={(e) => setJobRole(e.target.value)} required />
+            <input className="input" placeholder="Expertise (e.g., Java, Spring Boot, DSA)" value={expertise} onChange={(e) => setExpertise(e.target.value)} required />
+            <input className="input" style={{ gridColumn: '1 / -1' }} placeholder="How can you help students?" value={guidanceNote} onChange={(e) => setGuidanceNote(e.target.value)} />
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5 }}>
+              <input type="checkbox" checked={availableForReferrals} onChange={(e) => setAvailableForReferrals(e.target.checked)} />
+              Open for Resume Reviews / Referral Guidance
+            </label>
+            <div style={{ textAlign: 'right' }}>
+              <button className="btn">Publish Alumni Profile</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="card">
+        <input
+          className="input"
+          style={{ margin: 0 }}
+          placeholder="Search alumni by name, company, or skill..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      <div className="grid-2">
+        {alumni.map((a) => (
+          <div key={a.id} className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: 8 }}>
+              <div>
+                <h4 style={{ margin: '0 0 4px' }}>{a.name}</h4>
+                <div className="muted">{a.role} at <strong>{a.company}</strong> • {a.batch}</div>
+              </div>
+              {a.availableForReferrals && <span className="badge badge-green">Mentoring Open</span>}
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <span className="badge">{a.expertise}</span>
+            </div>
+            <p style={{ fontSize: 13.5, margin: '10px 0 8px' }}>{a.guidanceNote}</p>
+            <div className="muted">Contact: {a.contactHint}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- INTERVIEW EXPERIENCES & FORUM DISCUSSION ---------------- */
+
+function InterviewHubView() {
+  const [experiences, setExperiences] = useState([]);
+  const [search, setSearch] = useState('');
+  const [company, setCompany] = useState('');
+  const [jobRole, setJobRole] = useState('');
+  const [batch, setBatch] = useState('PG-DAC 2025');
+  const [difficulty, setDifficulty] = useState('Medium');
+  const [outcome, setOutcome] = useState('Selected');
+  const [rounds, setRounds] = useState('');
+  const [questionsAsked, setQuestionsAsked] = useState('');
+  const [tips, setTips] = useState('');
+  const [commentMap, setCommentMap] = useState({});
+
+  const load = () => {
+    apiFetch(`/api/interviews?search=${encodeURIComponent(search)}`).then((d) => setExperiences(d.experiences || []));
+  };
+
+  useEffect(() => {
+    load();
+  }, [search]);
+
+  const submitExperience = async (e) => {
+    e.preventDefault();
+    await apiFetch('/api/interviews', {
+      method: 'POST',
+      body: JSON.stringify({ company, jobRole, batch, difficulty, outcome, rounds, questionsAsked, tips }),
+    });
+    setCompany('');
+    setJobRole('');
+    setRounds('');
+    setQuestionsAsked('');
+    setTips('');
+    load();
+  };
+
+  const postComment = async (id) => {
+    const body = commentMap[id];
+    if (!body?.trim()) return;
+    await apiFetch(`/api/interviews/${id}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ body }),
+    });
+    setCommentMap((p) => ({ ...p, [id]: '' }));
+    load();
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <h4 style={{ marginTop: 0 }}>Share an Interview Experience</h4>
+        <form onSubmit={submitExperience}>
+          <div className="grid-3">
+            <input className="input" placeholder="Company Name" value={company} onChange={(e) => setCompany(e.target.value)} required />
+            <input className="input" placeholder="Role (e.g., Java Developer)" value={jobRole} onChange={(e) => setJobRole(e.target.value)} required />
+            <input className="input" placeholder="Batch (e.g., PG-DAC 2025)" value={batch} onChange={(e) => setBatch(e.target.value)} />
+          </div>
+          <div className="grid-2">
+            <select className="select" value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+              <option>Easy</option>
+              <option>Medium</option>
+              <option>Hard</option>
+            </select>
+            <select className="select" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+              <option>Selected</option>
+              <option>In Process</option>
+              <option>Not Selected</option>
+            </select>
+          </div>
+          <input className="input" placeholder="Interview Rounds (e.g., Aptitude -> Tech 1 -> HR)" value={rounds} onChange={(e) => setRounds(e.target.value)} required />
+          <textarea className="textarea" rows={2} placeholder="Key Questions Asked..." value={questionsAsked} onChange={(e) => setQuestionsAsked(e.target.value)} required />
+          <input className="input" placeholder="Tips for Juniors (optional)" value={tips} onChange={(e) => setTips(e.target.value)} />
+          <button className="btn">Publish Experience</button>
+        </form>
+      </div>
+
+      <div className="card">
+        <input
+          className="input"
+          style={{ margin: 0 }}
+          placeholder="Search experiences by company, role, or question..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {experiences.map((exp) => (
+        <div key={exp.id} className="card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+            <div>
+              <h4 style={{ margin: '0 0 4px' }}>{exp.company} — {exp.jobRole}</h4>
+              <span className="muted">Shared by {exp.authorName} ({exp.authorRole}) • {exp.batch}</span>
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <span className="badge">{exp.difficulty}</span>
+              <span className={`badge ${exp.outcome === 'Selected' ? 'badge-green' : 'badge-amber'}`}>{exp.outcome}</span>
+            </div>
+          </div>
+
+          <p style={{ fontSize: 13.5, margin: '10px 0 6px' }}><strong>Rounds:</strong> {exp.rounds}</p>
+          <p style={{ fontSize: 13.5, margin: '6px 0' }}><strong>Questions Asked:</strong> {exp.questionsAsked}</p>
+          {exp.tips && <p style={{ fontSize: 13.5, margin: '6px 0' }}><strong>Candidate Tip:</strong> {exp.tips}</p>}
+
+          <div style={{ marginTop: 12, paddingLeft: 14, borderLeft: '2px solid #e2e8f0' }}>
+            <div className="muted" style={{ marginBottom: 6 }}>Interview Forum Discussion ({exp.comments.length})</div>
+            {exp.comments.map((c) => (
+              <div key={c.id} style={{ marginBottom: 8, fontSize: 13.5 }}>
+                <strong>{c.authorName}</strong> <span className="muted">({c.authorRole}):</span> {c.body}
+              </div>
+            ))}
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <input
+                className="input"
+                style={{ margin: 0 }}
+                placeholder="Ask a follow-up question on this interview..."
+                value={commentMap[exp.id] || ''}
+                onChange={(e) => setCommentMap((p) => ({ ...p, [exp.id]: e.target.value }))}
+              />
+              <button className="btn btn-sm" onClick={() => postComment(exp.id)}>Discuss</button>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- INTERVIEW TIPS & PLACEMENT PROCESS ---------------- */
+
+function PlacementAndTipsView({ user }) {
+  const [steps, setSteps] = useState([]);
+  const [tips, setTips] = useState([]);
+  const [categories, setCategories] = useState(['All']);
+  const [category, setCategory] = useState('All');
+  const [newCategory, setNewCategory] = useState('Core Tech');
+  const [newTitle, setNewTitle] = useState('');
+  const [newContent, setNewContent] = useState('');
+
+  const canAddTip = ['alumni', 'mentor', 'admin'].includes(user.role);
+
+  const loadTips = (cat = category) => {
+    apiFetch(`/api/interview-tips?category=${encodeURIComponent(cat)}`).then((d) => {
+      setTips(d.tips || []);
+      setCategories(d.categories || ['All']);
+    });
+  };
+
+  useEffect(() => {
+    apiFetch('/api/placement-process').then((d) => setSteps(d.steps || []));
+    loadTips('All');
+  }, []);
+
+  const addTip = async (e) => {
+    e.preventDefault();
+    await apiFetch('/api/interview-tips', {
+      method: 'POST',
+      body: JSON.stringify({ category: newCategory, title: newTitle, content: newContent }),
+    });
+    setNewTitle('');
+    setNewContent('');
+    loadTips(category);
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <h3 style={{ marginTop: 0 }}>CDAC Campus Placement Process</h3>
+        <div className="grid-2">
+          {steps.map((s) => (
+            <div key={s.step} style={{ padding: 12, border: '1px solid #e2e8f0', borderRadius: 10 }}>
+              <span className="badge" style={{ marginBottom: 6 }}>Step {s.step}</span>
+              <div style={{ fontWeight: 600, marginBottom: 4 }}>{s.title}</div>
+              <div className="muted">{s.description}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+          <h3 style={{ margin: 0 }}>Interview Preparation Tips</h3>
+          <select
+            className="select"
+            style={{ width: 200, margin: 0 }}
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              loadTips(e.target.value);
+            }}
+          >
+            {categories.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid-2">
+          {tips.map((t) => (
+            <div key={t.id} style={{ padding: 14, border: '1px solid #e2e8f0', borderRadius: 10 }}>
+              <span className="badge badge-green" style={{ marginBottom: 6 }}>{t.category}</span>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>{t.title}</div>
+              <p style={{ fontSize: 13.5, margin: '0 0 8px' }}>{t.content}</p>
+              <div className="muted">Shared by {t.authorName}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {canAddTip && (
+        <div className="card">
+          <h4 style={{ marginTop: 0 }}>Add Interview Tip (Alumni / Mentor / Admin)</h4>
+          <form onSubmit={addTip}>
+            <select className="select" value={newCategory} onChange={(e) => setNewCategory(e.target.value)}>
+              <option>Resume</option>
+              <option>DSA & Coding</option>
+              <option>Core Tech</option>
+              <option>HR & Behavioral</option>
+            </select>
+            <input className="input" placeholder="Tip headline" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} required />
+            <textarea className="textarea" rows={2} placeholder="Actionable advice..." value={newContent} onChange={(e) => setNewContent(e.target.value)} required />
+            <button className="btn">Add Interview Tip</button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
