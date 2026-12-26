@@ -6,20 +6,19 @@
 
 ## 1. Project Idea (Introduction)
 
-**EduBridge** is a centralized, role-based web platform built for **CDAC aspirants, current students, and alumni**. Today, students have to use multiple disconnected tools—chat groups for notes, random websites for mock tests, and informal messages for placement guidance.
+**EduBridge** is a centralized, role-based web platform built to connect **CDAC aspirants, current CDAC students, and alumni**. Today, students use multiple disconnected tools—chat groups for notes, random websites for mock tests, and informal messages for placement guidance.
 
-EduBridge brings academics and career readiness together into one structured platform. It gives **Students**, **Mentors**, **Alumni**, and **Admins** separate dashboards and permissions, combining a **PDF Resource Bank**, **Discussion Forum**, **AI-Generated C-CAT MCQs**, **CMCE / CCEE Practice Tests**, an **AI Chatbot**, and a dedicated **Career & Placement Hub** (Alumni Support, Interview Experiences, Interview Forum Discussions, Interview Tips, and Placement Process).
+EduBridge brings academics and career readiness together into one structured platform. It gives **Students**, **Mentors**, **Alumni**, and **Admins** separate dashboards and permissions, combining a **PDF Resource Bank**, **Discussion Forum**, **AI-Generated C-CAT MCQs**, **CMCE / CCEE Practice Tests**, an **AI Chatbot**, and a **Career & Placement Hub**.
 
 ---
 
 ## 2. Problem Statement
 
-CDAC aspirants and students commonly face six practical issues:
+CDAC aspirants and students commonly face five practical challenges:
 - **Scattered Study Material:** Notes and PDFs are shared in unorganized chat groups, making them hard to search or revise before exams.
 - **Unstructured Doubt Solving:** There is no dedicated Q&A space where doubts are grouped by topic and verified by mentors.
 - **Outdated / Repetitive Practice Tests:** Static C-CAT and CMCE/CCEE question banks repeat the same questions and often lack clear explanations.
-- **No 24/7 Study Help:** Mentors cannot answer repetitive conceptual doubts at all hours, leaving students stuck during late-night study.
-- **Lack of Structured Placement & Interview Guidance:** Students lack a verified place to read real CDAC alumni interview experiences, understand the campus placement process, and discuss company-specific interview rounds.
+- **(Important) Lack of Structured Placement Guidance:** Students lack a verified place to read real CDAC alumni interview experiences, understand the placement process, and discuss company rounds.
 - **No Role Control:** Without proper access control, study portals get cluttered with unverified uploads and spam.
 
 ---
@@ -28,62 +27,31 @@ CDAC aspirants and students commonly face six practical issues:
 
 The main objective of **EduBridge** is to support the complete CDAC journey—from entrance prep to placement—through these core capabilities:
 
-1. **Role-Based Access Control (RBAC):** Give separate, secure access and dashboards to **Students**, **Mentors**, **Alumni**, and **Admins**.
-2. **PDF Resource Bank:** Let Mentors and Admins upload organized study PDFs, and allow Students to search, preview, and download them anytime.
-3. **Discussion Forum:** Provide a topic-wise Q&A board where Students ask doubts, peers discuss, and Mentors mark verified answers.
-4. **AI-Generated C-CAT MCQs:** Automatically generate fresh, syllabus-based C-CAT practice questions with instant scores and explanations.
+1. **Role-Based Access Control (RBAC):** Provide separate, secure access and dashboards for **Students**, **Mentors**, **Alumni**, and **Admins**.
+2. **PDF Resource Bank:** Enable **Mentors** (and Admins) to upload organized PDFs (study material resources), and **Students** to search, preview, and download them.
+3. **Discussion Forum:** Provide a topic-wise Q&A separate board according to roles, where Students ask doubts and Mentors mark verified answers.
+4. **AI-Generated C-CAT MCQs:** Dynamically generate fresh, up-to-date syllabus-based C-CAT practice questions with instant results and explanations on every question.
 5. **CMCE / CCEE Prep MCQs:** Offer module-wise timed practice tests and score tracking for course-end exam readiness.
-6. **AI Academic Chatbot:** Provide a 24/7 chat assistant to answer conceptual doubts and guide students on exam preparation.
-7. **Alumni Support & Career Readiness Hub:**
-   - **Alumni Support:** Connect students with verified CDAC alumni for career guidance, mentorship, and referral readiness.
-   - **Interview Experiences:** Allow alumni and placed students to publish structured company-wise interview experiences (rounds, questions, difficulty, outcome).
-   - **Interview Forum Discussions:** Enable threaded Q&A and discussions directly on interview experiences and company rounds.
-   - **Interview Tips:** Provide curated preparation tips across Resume, DSA/Coding, Core Tech, and HR rounds.
-   - **Placement Process Guide:** Present a clear, step-by-step breakdown of the CDAC placement workflow from CCEE eligibility to final offer.
-
-### Role-Based Access Overview
-
-```mermaid
-flowchart LR
-    Admin["Admin"] --> A1["Approve Mentors & Alumni"]
-    Admin --> A2["Moderate Forum & Resources"]
-    Admin --> A3["View Platform Analytics"]
-
-    Mentor["Mentor"] --> M1["Upload & Organize PDFs"]
-    Mentor --> M2["Verify Forum Answers"]
-    Mentor --> M3["Manage CMCE / CCEE Question Bank"]
-
-    Alumni["Alumni"] --> AL1["Share Interview Experiences"]
-    Alumni --> AL2["Publish Interview Tips & Guidance"]
-    Alumni --> AL3["Answer Interview Forum Doubts"]
-
-    Student["Student / Aspirant"] --> S1["Search & Download PDFs"]
-    Student --> S2["Practice C-CAT AI MCQs & CMCE / CCEE Tests"]
-    Student --> S3["Use Academic Forum & 24/7 AI Chatbot"]
-    Student --> S4["Explore Placement Process, Alumni & Interview Hub"]
-```
+6. **AI Academic Chatbot:** Provide a 24/7 chat assistant for conceptual doubts with 1-click escalation to the forum.
+7. **Alumni Support & Career Readiness Hub:** Connect CDAC students with Alumni, provide a dedicated section for Alumni where they can share their interview experiences, enable Interview Forum Discussions, publish categorized Interview Tips, and outline the CDAC Placement Process.
 
 ---
 
 ## 4. Scope
 
-Setting a clear scope early ensures the project stays focused and can be completed smoothly within the CDAC major project timeline.
+### In-Scope (Current Project Deliverable)
+- **User Login & Roles:** JWT-based authentication with separate views for `Admin`, `Mentor`, `Alumni`, and `Student`.
+- **Resource Bank:** PDF upload with metadata, file validation, search/filter, in-browser preview, and download.
+- **Discussion Forum:** Create doubt threads, reply, upvote, and mark "Verified".
+- **C-CAT AI MCQ Generator:** Topic and difficulty selection, dynamic AI MCQ generation, auto-grading, and explanations.
+- **CMCE / CCEE Assessment Engine:** Module-wise timed MCQ tests with automated scoring and attempt history.
+- **AI Chatbot:** 24/7 academic Q&A widget with 1-click "Post Doubt to Forum."
+- **Career & Placement Hub:** Alumni mentorship directory, Previous Interview Experiences, Interview Forum Discussions, Interview Tips, and Placement Process guide.
 
-### In-Scope (What We Are Building)
-- **User Login & Roles:** Secure registration and login (JWT-based) with separate views for `Admin`, `Mentor`, `Alumni`, and `Student`.
-- **Resource Bank:** PDF upload (tagged by subject, module, and exam), file validation, search/filter, in-browser preview, and download.
-- **Discussion Forum:** Post questions, add replies, filter by topic tags, upvote helpful answers, and mark "Verified by Mentor."
-- **C-CAT AI MCQ Engine:** Select a topic and difficulty to generate fresh AI MCQs, submit answers, and view instant explanations.
-- **CMCE / CCEE Assessment Engine:** Attempt module-wise timed MCQ tests with automatic grading and score history.
-- **AI Chatbot:** Built-in chat widget for instant 24/7 study help with 1-click escalation to the Discussion Forum.
-- **Career & Placement Hub:** Alumni directory & mentorship profiles, structured Interview Experiences, Interview Forum discussions, categorized Interview Tips, and a step-by-step CDAC Placement Process tracker.
-- **Responsive Web App:** Accessible on desktop and mobile browsers over local network or cloud hosting.
-
-### Out-of-Scope (Future Enhancements)
+### Future Enhancements
 - Live 1-on-1 video/audio calling or screen sharing.
-- Native mobile apps (Android/iOS) — web-responsive only for now.
-- Online payment gateway or paid subscription plans.
-- Camera/microphone-based exam proctoring.
+- Native Android/iOS mobile applications (web-responsive only in current scope).
+- Subscription-based model.
 
 ---
 
@@ -91,40 +59,39 @@ Setting a clear scope early ensures the project stays focused and can be complet
 
 ### 5.1 Functional Requirements
 
-| ID | Feature | What the System Must Do |
+| ID | Feature | Description |
 | :--- | :--- | :--- |
 | **FR-1** | **Role-Based Access** | Users log in securely; every page and API checks their role (`Admin`, `Mentor`, `Alumni`, `Student`) before allowing actions. |
 | **FR-2** | **Role-Based Access** | Admins can approve Mentor/Alumni accounts, manage users, and monitor platform activity. |
 | **FR-3** | **Resource Bank** | Mentors and Admins can upload PDFs tagged by subject/module (e.g., C-CAT, Java, DSA, CMCE/CCEE). |
-| **FR-4** | **Resource Bank** | Students can search, filter, preview, and download uploaded PDFs. |
+| **FR-4** | **Resource Bank** | Students can search, filter, preview in-browser, and download uploaded PDFs. |
 | **FR-5** | **Discussion Forum** | Users can post doubt threads, reply to others, and search past discussions by keyword or tag. |
-| **FR-6** | **Discussion Forum** | Mentors can mark a reply as a "Verified Answer" and moderate inappropriate posts. |
+| **FR-6** | **Discussion Forum** | Mentors can mark a reply as a "Verified Answer" and Admins can pin/moderate posts. |
 | **FR-7** | **C-CAT AI MCQs** | Students can pick a C-CAT topic and generate a fresh set of AI-created MCQs with instant explanations. |
 | **FR-8** | **CMCE / CCEE MCQs** | Students can take timed, module-wise CMCE/CCEE mock tests and view their score history. |
 | **FR-9** | **AI Chatbot** | Students can ask academic or exam-related questions in a chat box and get instant AI replies. |
-| **FR-10** | **Alumni Support** | Students can browse verified Alumni profiles (company, batch, domain, availability) and connect for guidance. |
-| **FR-11** | **Interview Experiences** | Alumni and Mentors can publish company-wise interview experiences with rounds, questions, and tips; Students can search and filter them. |
+| **FR-10** | **Alumni Support** | Students can browse verified Alumni profiles (company, batch, expertise, availability) and connect for guidance. |
+| **FR-11** | **Interview Experiences** | Alumni and Mentors can publish interview experiences with rounds, questions, and tips; Students can search them. |
 | **FR-12** | **Interview Forum** | Users can comment and discuss follow-up questions directly under any interview experience. |
-| **FR-13** | **Interview Tips & Placement Process** | Users can view categorized Interview Tips (Resume, DSA, Core Tech, HR) and the step-by-step CDAC Placement Process guide. |
+| **FR-13** | **Interview Tips & Process** | Users can view categorized Interview Tips (Resume, DSA, Core Tech, HR) and the step-by-step CDAC Placement Process guide. |
 
 ### 5.2 Non-Functional Requirements
 
-- **Security:** Passwords stored securely (BCrypt hashing), stateless JWT authentication, role-based API protection, and file-type/size checks on PDF uploads.
-- **Performance:** Normal pages and database queries load in under 500ms; AI MCQs and chatbot replies return within a few seconds.
-- **Usability:** Simple, clean interface that students, mentors, and alumni can use without extra training.
-- **Scalability:** Modular backend design so storage, database, and AI services can grow independently.
-- **Reliability:** Friendly error messages and fallback handling if the AI service is temporarily busy.
+- **Security:** Password hashing, JWT authentication, strict RBAC middleware, and PDF file validation.
+- **Performance:** Standard API response time; AI MCQs and chatbot replies within a few seconds.
+- **Usability:** Clean, responsive web interface accessible on both desktop and mobile browsers.
+- **Scalability & Reliability:** Modular backend services with graceful fallback if external AI APIs are unavailable.
 
 ---
 
-## 6. Tech Stack & High-Level Architecture Diagram
+## 6. Tech Stack & High-Level Architecture
 
 ### Tech Stack
-- **Frontend:** React.js (Vite + Lucide Icons) for a fast, responsive web interface.
-- **Backend:** Node.js & Express (REST APIs with JWT-based RBAC security).
-- **Database:** JSON / MySQL / PostgreSQL for storing users, roles, forum posts, MCQ banks, interview experiences, tips, and test scores.
-- **File Storage:** Local Server Storage or Cloud Storage (e.g., AWS S3) for uploaded PDFs.
-- **AI Integration:** LLM API (e.g., Gemini API) for generating C-CAT MCQs and powering the AI Chatbot.
+- **Frontend:** (Tentative) React.js (Vite) Single-Page Application.
+- **Backend:** Node.js & Express / Java & SpringBoot, REST APIs.
+- **Database:** MySQL / PostgreSQL for users, roles, forum threads, MCQs, interview experiences, tips, and scores.
+- **File Storage:** Local Server Storage / Cloud for PDFs.
+- **AI Integration:** LLM API (with CDAC oriented syllabus and responses) for C-CAT MCQs and Chatbot.
 
 ### High-Level Architecture Diagram
 
@@ -149,12 +116,12 @@ flowchart TB
     end
 
     subgraph Storage["Data & External Services"]
-        DB[("Database (JSON / MySQL / PostgreSQL)")]
-        FS["PDF File Storage (S3 / Local)"]
+        DB[("MySQL / PostgreSQL Database")]
+        FS["PDF File Storage (Local / Cloud)"]
         LLM["External LLM API (AI MCQs & Chatbot)"]
     end
 
-    UI -->|"HTTPS / LAN Requests"| GW
+    UI -->|"HTTPS / REST"| GW
     GW --> S1
     GW --> S2
     GW --> S3
@@ -174,34 +141,179 @@ flowchart TB
     S6 -->|"Chat Query & Context"| LLM
 ```
 
-### AI Assessment & Career Readiness Workflow
-
-```mermaid
-flowchart LR
-    Start["Student Opens EduBridge"] --> Choice{"Select Goal"}
-    Choice -->|"C-CAT Prep"| AIQ["Generate AI MCQs by Topic"]
-    AIQ --> Eval1["Auto-Score & AI Explanations"]
-
-    Choice -->|"CMCE / CCEE Prep"| DBQ["Timed Module Mock Test"]
-    DBQ --> Eval2["Auto-Score & Score History"]
-
-    Choice -->|"Placement Readiness"| PL["Placement Process & Interview Tips"]
-    PL --> IE["Read Alumni Interview Experiences"]
-    IE --> IF["Discuss in Interview Forum & Connect with Alumni"]
-```
-
 ---
 
 ## 7. Major Modules
 
-1. **Authentication & RBAC Module:** Handles signup, login, JWT tokens, and role-based access for Students, Mentors, Alumni, and Admins.
-2. **Resource Bank Module:** Manages PDF uploads by Mentors/Admins, subject/module tagging, search, preview, and downloads for Students.
-3. **Discussion Forum Module:** Provides a topic-tagged Q&A board with replies, upvotes, and mentor-verified answers.
-4. **C-CAT AI MCQ Module:** Uses an LLM API (with syllabus fallback) to generate fresh C-CAT questions on demand and shows instant scores with explanations.
-5. **CMCE / CCEE Assessment Module:** Runs timed, module-wise mock tests from a curated question bank and tracks student progress.
-6. **AI Academic Chatbot Module:** Gives students 24/7 instant answers for technical concepts and exam preparation doubts.
-7. **Career & Placement Hub Module:**
-   - **Alumni Support:** Directory of verified CDAC alumni with company, batch, expertise, and mentorship availability.
-   - **Interview Experiences & Forum:** Company-wise interview round breakdowns with nested Q&A discussions.
-   - **Interview Tips & Placement Process:** Actionable prep tips and a step-by-step CDAC placement roadmap.
-8. **Admin & Moderation Module:** Admin-exclusive governance including user/role lifecycle management, mentor/alumni approvals, forum pinning & content deletion, authoritative CDAC placement process management, system health status, and audit logs.
+1. **Authentication & RBAC Module:** Signup, login, and role-based access for Student, Mentor, Alumni, and Admin.
+2. **Resource Bank Module:** PDF upload, search, in-browser preview, and download.
+3. **Discussion Forum Module:** Q&A threads, replies, upvotes, pinning, and mentor-verified answers.
+4. **C-CAT AI MCQ Module:** Dynamic AI-generated C-CAT practice quizzes with instant explanations.
+5. **CMCE / CCEE Assessment Module:** Timed module-wise MCQ tests and attempt score tracking.
+6. **AI Academic Chatbot Module:** 24/7 conversational doubt solver with 1-click forum escalation.
+7. **Career & Placement Hub Module:** Alumni Support, Interview Experiences, Interview Forum Discussions, Interview Tips, and Placement Process.
+8. **Admin & Moderation Module:** Mentor/Alumni approvals, user & role lifecycle management, content moderation, placement step management, and audit logs.
+
+---
+
+## 8. Entity-Relationship (ER) Diagram
+
+```mermaid
+erDiagram
+    USERS ||--o{ RESOURCES : uploads
+    USERS ||--o{ FORUM_THREADS : creates
+    USERS ||--o{ FORUM_REPLIES : writes
+    FORUM_THREADS ||--o{ FORUM_REPLIES : contains
+    USERS ||--o{ TEST_ATTEMPTS : submits
+    USERS ||--o| ALUMNI_PROFILES : publishes
+    USERS ||--o{ INTERVIEW_EXPERIENCES : shares
+    INTERVIEW_EXPERIENCES ||--o{ INTERVIEW_COMMENTS : has
+    USERS ||--o{ INTERVIEW_COMMENTS : posts
+    USERS ||--o{ INTERVIEW_TIPS : authors
+    USERS ||--o{ AUDIT_LOGS : triggers
+
+    USERS {
+        string id PK
+        string name
+        string email
+        string password_hash
+        string role
+        boolean approved
+        datetime created_at
+    }
+
+    RESOURCES {
+        string id PK
+        string title
+        string subject
+        string exam_type
+        string filename
+        string uploaded_by_id FK
+        int downloads
+    }
+
+    FORUM_THREADS {
+        string id PK
+        string title
+        string body
+        string tags
+        boolean pinned
+        string author_id FK
+    }
+
+    FORUM_REPLIES {
+        string id PK
+        string thread_id FK
+        string author_id FK
+        string body
+        boolean verified
+    }
+
+    CMCE_QUESTIONS {
+        string id PK
+        string module
+        string question
+        string options
+        int correct_index
+        string explanation
+    }
+
+    TEST_ATTEMPTS {
+        string id PK
+        string user_id FK
+        string exam_type
+        string module
+        int score
+        int total
+        int percentage
+    }
+
+    ALUMNI_PROFILES {
+        string id PK
+        string user_id FK
+        string batch
+        string company
+        string role
+        string expertise
+        boolean available_for_referrals
+    }
+
+    INTERVIEW_EXPERIENCES {
+        string id PK
+        string company
+        string job_role
+        string batch
+        string difficulty
+        string outcome
+        string rounds
+        string questions_asked
+        string author_id FK
+    }
+
+    INTERVIEW_COMMENTS {
+        string id PK
+        string experience_id FK
+        string author_id FK
+        string body
+    }
+
+    INTERVIEW_TIPS {
+        string id PK
+        string category
+        string title
+        string content
+        string author_id FK
+    }
+
+    PLACEMENT_STEPS {
+        int step PK
+        string title
+        string description
+    }
+
+    AUDIT_LOGS {
+        string id PK
+        string actor_id FK
+        string action
+        string target
+        datetime created_at
+    }
+```
+
+---
+
+## 9. Activity Diagram
+
+```mermaid
+flowchart TD
+    Start(["Start: Open EduBridge"]) --> Auth["Register or Login"]
+    Auth --> Verify{"Valid JWT & Approved?"}
+    Verify -->|"No"| Deny["Show Error / Pending Admin Approval"]
+    Deny --> Auth
+    Verify -->|"Yes"| Role{"Check User Role"}
+
+    Role -->|"Student"| StuAct["Open Student Dashboard"]
+    StuAct --> StuChoice{"Select Activity"}
+    StuChoice -->|"Study Notes"| ResDL["Search, Preview & Download PDFs"]
+    StuChoice -->|"Doubt Forum"| ForumS["Post Doubt / Reply / Upvote"]
+    StuChoice -->|"C-CAT Prep"| CcatGen["Select Topic -> Generate AI MCQs -> Submit & View Explanations"]
+    StuChoice -->|"CMCE / CCEE"| CmceRun["Start Timed Mock Test -> Submit & Save Score"]
+    StuChoice -->|"AI Chatbot"| BotAsk["Ask AI Doubt"]
+    BotAsk --> Escalate{"Need Mentor Review?"}
+    Escalate -->|"Yes"| ForumS
+    Escalate -->|"No"| Done(["Continue or Logout"])
+    StuChoice -->|"Career Hub"| CareerS["View Placement Process, Tips, Alumni & Interview Forum"]
+
+    Role -->|"Mentor"| MenAct["Upload PDFs, Verify Forum Answers, Add CMCE MCQs & Tips"]
+    Role -->|"Alumni"| AluAct["Publish Alumni Profile, Share Interview Experiences & Tips"]
+    Role -->|"Admin"| AdmAct["Approve Users, Manage Roles, Pin/Delete Content, Edit Placement Steps & View Audit Logs"]
+
+    ResDL --> Done
+    ForumS --> Done
+    CcatGen --> Done
+    CmceRun --> Done
+    CareerS --> Done
+    MenAct --> Done
+    AluAct --> Done
+    AdmAct --> Done
+```
