@@ -41,7 +41,7 @@ The main objective of **EduBridge** is to support the complete CDAC journey—fr
 
 ### In-Scope (Current Project Deliverable)
 - **User Login & Roles:** JWT-based authentication with separate views for `Admin`, `Mentor`, `Alumni`, and `Student`.
-- **Resource Bank:** PDF upload with metadata, file validation, search/filter, in-browser preview, and download.
+- **Resource Bank:** PDF upload with **Resource Material Validator** (MIME/magic-byte, size, and metadata validation), search/filter, in-browser preview, and download from Amazon S3.
 - **Discussion Forum:** Create doubt threads, reply, upvote, and mark "Verified".
 - **C-CAT AI MCQ Generator:** Topic and difficulty selection, dynamic AI MCQ generation, auto-grading, and explanations.
 - **CMCE / CCEE Assessment Engine:** Module-wise timed MCQ tests with automated scoring and attempt history.
@@ -63,7 +63,7 @@ The main objective of **EduBridge** is to support the complete CDAC journey—fr
 | :--- | :--- | :--- |
 | **FR-1** | **Role-Based Access** | Users log in securely; every page and API checks their role (`Admin`, `Mentor`, `Alumni`, `Student`) before allowing actions. |
 | **FR-2** | **Role-Based Access** | Admins can approve Mentor/Alumni accounts, manage users, and monitor platform activity. |
-| **FR-3** | **Resource Bank** | Mentors and Admins can upload PDFs tagged by subject/module (e.g., C-CAT, Java, DSA, CMCE/CCEE). |
+| **FR-3** | **Resource Bank & Validator** | Mentors and Admins can upload PDFs; the **Resource Material Validator** verifies file type, size, and metadata before storing in Amazon S3. |
 | **FR-4** | **Resource Bank** | Students can search, filter, preview in-browser, and download uploaded PDFs. |
 | **FR-5** | **Discussion Forum** | Users can post doubt threads, reply to others, and search past discussions by keyword or tag. |
 | **FR-6** | **Discussion Forum** | Mentors can mark a reply as a "Verified Answer" and Admins can pin/moderate posts. |
@@ -77,53 +77,65 @@ The main objective of **EduBridge** is to support the complete CDAC journey—fr
 
 ### 5.2 Non-Functional Requirements
 
-- **Security:** Password hashing, JWT authentication, strict RBAC middleware, and PDF file validation.
-- **Performance:** Standard API response time; AI MCQs and chatbot replies within a few seconds.
+- **Security & Secrets Management:** Password hashing, JWT authentication, strict RBAC middleware, **HashiCorp Vault** for sensitive credentials (DB, S3, JWT, and LLM API keys), and **Cloudflare** WAF/DDoS/TLS protection at the edge.
+- **Industry-Grade Validations:** Strict DTO/Bean validation (`@Valid`), input sanitization, rate limiting, and **Resource Material Validator** (magic-byte PDF verification and size limits).
+- **Performance & Caching:** **Redis** in-memory caching for hot queries, rate limiting, and fast API responses; AI MCQs and chatbot replies within a few seconds.
 - **Usability:** Clean, responsive web interface accessible on both desktop and mobile browsers.
-- **Scalability & Reliability:** Modular backend services with graceful fallback if external AI APIs are unavailable.
+- **Scalability & Reliability:** Modular Spring Boot services, **Amazon S3** object storage, **Oracle DB** persistence, and graceful fallback if external AI APIs are unavailable.
 
 ---
 
 ## 6. Tech Stack & High-Level Architecture
 
 ### Tech Stack
+- **Edge & Security:** Cloudflare (CDN, WAF, SSL/TLS, DDoS Protection).
 - **Frontend:** (Tentative) React.js (Vite) Single-Page Application.
-- **Backend:** Java & Spring Boot (REST APIs, Spring Security, JWT RBAC).
-- **Database:** Oracle Database (Oracle DB) for users, roles, forum threads, MCQs, interview experiences, tips, and scores.
-- **File Storage:** Local Server Storage / Cloud for PDFs.
+- **Backend:** Java & Spring Boot (REST APIs, Spring Security, JWT RBAC, Industry-Grade Validations, Resource Material Validator).
+- **Database & Cache:** Oracle Database (Oracle DB) + Redis (Caching, Rate Limiting, Session/Token Blacklist).
+- **File Storage:** Amazon S3 (for validated PDF study materials).
+- **Secrets Management:** HashiCorp Vault (for DB credentials, JWT keys, S3 & LLM API keys).
 - **AI Integration:** LLM API (with CDAC oriented syllabus and responses) for C-CAT MCQs and Chatbot.
 
 ### High-Level Architecture Diagram
 
 ```mermaid
 flowchart TB
+    subgraph Edge["Edge & Network Layer"]
+        CF["Cloudflare (CDN, WAF, SSL/TLS, DDoS Protection)"]
+    end
+
     subgraph Client["Client Layer"]
         UI["React.js Web App (Student / Mentor / Alumni / Admin)"]
     end
 
-    subgraph Security["Security Layer"]
-        GW["Spring Security (JWT Authentication & RBAC Filter)"]
+    subgraph Security["Security & Validation Layer"]
+        GW["Spring Security (JWT RBAC, Rate Limiting & DTO Validations)"]
+        VAL["Resource Material Validator (PDF Magic-Byte, Size & Metadata Check)"]
     end
 
     subgraph Backend["Application Layer (Java Spring Boot REST APIs)"]
         S1["Auth & Role Service"]
-        S2["Resource Bank Service (PDFs)"]
+        S2["Resource Bank Service"]
         S3["Discussion Forum Service"]
         S4["C-CAT AI MCQ Service"]
         S5["CMCE / CCEE Test Service"]
         S6["AI Chatbot Service"]
-        S7["Career & Placement Service (Alumni, Interviews, Tips, Process)"]
+        S7["Career & Placement Service"]
     end
 
-    subgraph Storage["Data & External Services"]
+    subgraph Storage["Data, Storage, Secrets & AI Services"]
         DB[("Oracle Database")]
-        FS["PDF File Storage (Local / Cloud)"]
+        RD[("Redis Cache")]
+        S3B["Amazon S3 (PDF Object Storage)"]
+        VLT["HashiCorp Vault (Secrets & API Keys)"]
         LLM["External LLM API (AI MCQs & Chatbot)"]
     end
 
-    UI -->|"HTTPS / REST"| GW
+    UI -->|"HTTPS"| CF
+    CF --> GW
     GW --> S1
     GW --> S2
+    S2 --> VAL
     GW --> S3
     GW --> S4
     GW --> S5
@@ -131,12 +143,15 @@ flowchart TB
     GW --> S7
 
     S1 --> DB
+    S1 --> RD
+    VAL --> S3B
     S2 --> DB
-    S2 --> FS
     S3 --> DB
     S4 --> DB
+    S4 --> RD
     S5 --> DB
     S7 --> DB
+    Backend -.->|"Fetch Secrets"| VLT
     S4 -->|"Prompt & Parse MCQs"| LLM
     S6 -->|"Chat Query & Context"| LLM
 ```
