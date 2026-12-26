@@ -88,8 +88,8 @@ The main objective of **EduBridge** is to support the complete CDAC journey—fr
 
 ### Tech Stack
 - **Frontend:** (Tentative) React.js (Vite) Single-Page Application.
-- **Backend:** Node.js & Express / Java & SpringBoot, REST APIs.
-- **Database:** MySQL / PostgreSQL for users, roles, forum threads, MCQs, interview experiences, tips, and scores.
+- **Backend:** Java & Spring Boot (REST APIs, Spring Security, JWT RBAC).
+- **Database:** Oracle Database (Oracle DB) for users, roles, forum threads, MCQs, interview experiences, tips, and scores.
 - **File Storage:** Local Server Storage / Cloud for PDFs.
 - **AI Integration:** LLM API (with CDAC oriented syllabus and responses) for C-CAT MCQs and Chatbot.
 
@@ -102,10 +102,10 @@ flowchart TB
     end
 
     subgraph Security["Security Layer"]
-        GW["JWT Authentication & Role-Based Access Filter"]
+        GW["Spring Security (JWT Authentication & RBAC Filter)"]
     end
 
-    subgraph Backend["Application Layer (REST APIs)"]
+    subgraph Backend["Application Layer (Java Spring Boot REST APIs)"]
         S1["Auth & Role Service"]
         S2["Resource Bank Service (PDFs)"]
         S3["Discussion Forum Service"]
@@ -116,7 +116,7 @@ flowchart TB
     end
 
     subgraph Storage["Data & External Services"]
-        DB[("MySQL / PostgreSQL Database")]
+        DB[("Oracle Database")]
         FS["PDF File Storage (Local / Cloud)"]
         LLM["External LLM API (AI MCQs & Chatbot)"]
     end
