@@ -77,7 +77,7 @@ The main objective of **EduBridge** is to support the complete CDAC journey—fr
 
 ### 5.2 Non-Functional Requirements
 
-- **Security & Secrets Management:** Password hashing, JWT authentication, strict RBAC middleware, **HashiCorp Vault** for sensitive credentials (DB, S3, JWT, and LLM API keys), and **Cloudflare** WAF/DDoS/TLS protection at the edge.
+- **Security & Secrets Management:** Password hashing, JWT authentication, strict RBAC middleware, **Environment Variables & Encrypted Spring Boot Properties (Jasypt)** for free, secure credential management (DB, S3, JWT, and LLM API keys), and **Cloudflare** WAF/DDoS/TLS protection at the edge.
 - **Industry-Grade Validations:** Strict DTO/Bean validation (`@Valid`), input sanitization, rate limiting, and **Resource Material Validator** (magic-byte PDF verification and size limits).
 - **Performance & Caching:** **Redis** in-memory caching for hot queries, rate limiting, and fast API responses; AI MCQs and chatbot replies within a few seconds.
 - **Usability:** Clean, responsive web interface accessible on both desktop and mobile browsers.
@@ -93,7 +93,7 @@ The main objective of **EduBridge** is to support the complete CDAC journey—fr
 - **Backend:** Java & Spring Boot (REST APIs, Spring Security, JWT RBAC, Industry-Grade Validations, Resource Material Validator).
 - **Database & Cache:** Oracle Database (Oracle DB) + Redis (Caching, Rate Limiting, Session/Token Blacklist).
 - **File Storage:** Amazon S3 (for validated PDF study materials).
-- **Secrets Management:** HashiCorp Vault (for DB credentials, JWT keys, S3 & LLM API keys).
+- **Secrets Management:** Environment Variables / Docker Secrets & Encrypted Spring Boot Config (Jasypt) — 100% free, zero-cost secret handling for DB credentials, JWT keys, S3 & LLM API keys.
 - **AI Integration:** LLM API (with CDAC oriented syllabus and responses) for C-CAT MCQs and Chatbot.
 
 ### High-Level Architecture Diagram
@@ -127,7 +127,7 @@ flowchart TB
         DB[("Oracle Database")]
         RD[("Redis Cache")]
         S3B["Amazon S3 (PDF Object Storage)"]
-        VLT["HashiCorp Vault (Secrets & API Keys)"]
+        VLT["Env Variables & Encrypted Config (Jasypt / Docker Secrets)"]
         LLM["External LLM API (AI MCQs & Chatbot)"]
     end
 
